@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 二次元AI叙事游戏 — 投资分析仪表板</title>
+<style>
+:root {
+  --bg:       #0D1117;
+  --card:     #161B22;
+  --border:   #30363D;
+  --text:     #E6EDF3;
+  --text-lt:  #8B949E;
+  --blue:     #58A6FF;
+  --green:    #3FB950;
+  --orange:   #D29922;
+  --red:      #F85149;
+  --purple:   #A371F7;
+  --cyan:     #39D2C0;
+  --pink:     #E85DAD;
+  --radius:   12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; min-height: 100vh;
+}
+.container { max-width: 1280px; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* Header */
+.hero {
+  text-align: center; padding: 48px 20px 36px;
+  background: linear-gradient(135deg, #1a1030 0%, #0D1117 50%, #0a1628 100%);
+  border-bottom: 1px solid var(--border); margin-bottom: 32px;
+}
+.hero .badge {
+  display: inline-block; padding: 4px 14px; border-radius: 20px;
+  background: rgba(163,113,247,0.15); color: var(--purple);
+  font-size: 13px; font-weight: 700; margin-bottom: 12px; letter-spacing: 2px;
+}
+.hero h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; letter-spacing: 1px; }
+.hero h1 span { background: linear-gradient(135deg, var(--purple), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero .sub { font-size: 15px; color: var(--text-lt); }
+.hero .meta { font-size: 12px; color: var(--text-lt); margin-top: 12px; opacity: 0.7; }
+
+/* Score Hero */
+.score-hero {
+  display: flex; justify-content: center; gap: 32px;
+  margin: 32px 0; flex-wrap: wrap;
+}
+.score-circle {
+  width: 160px; height: 160px; border-radius: 50%;
+  background: conic-gradient(var(--purple) 0deg 259deg, var(--border) 259deg 360deg);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.score-inner {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-num { font-size: 48px; font-weight: 900; color: var(--purple); }
+.score-label { font-size: 13px; color: var(--text-lt); }
+.score-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 24px; min-width: 160px; text-align: center;
+}
+.score-card .val { font-size: 28px; font-weight: 800; }
+.score-card .lbl { font-size: 12px; color: var(--text-lt); margin-top: 4px; }
+
+/* Section */
+.section { margin-bottom: 40px; }
+.section-title {
+  font-size: 22px; font-weight: 800; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 2px solid var(--border); padding-bottom: 12px;
+}
+.section-title .icon { font-size: 26px; }
+
+/* Grid */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* Card */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--purple); }
+.card h3 { font-size: 16px; margin-bottom: 14px; color: var(--blue); }
+.card p { font-size: 14px; color: var(--text-lt); line-height: 1.8; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 12px 14px; background: var(--card); color: var(--blue); font-weight: 700; border-bottom: 2px solid var(--border); white-space: nowrap; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:hover td { background: rgba(88,166,255,0.03); }
+
+/* Badges */
+.badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.badge-ai   { background: rgba(163,113,247,0.2); color: var(--purple); }
+.badge-hit  { background: rgba(63,185,80,0.2);  color: var(--green); }
+.badge-new  { background: rgba(88,166,255,0.2);  color: var(--blue); }
+.badge-risk { background: rgba(248,81,73,0.2);  color: var(--red); }
+
+/* Bar Chart */
+.bar-chart { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; align-items: center; gap: 12px; }
+.bar-label { width: 120px; font-size: 13px; text-align: right; flex-shrink: 0; color: var(--text-lt); }
+.bar-track { flex: 1; height: 28px; background: var(--border); border-radius: 6px; overflow: hidden; position: relative; }
+.bar-fill { height: 100%; border-radius: 6px; transition: width 0.8s ease; display: flex; align-items: center; padding-left: 10px; font-size: 12px; font-weight: 700; }
+.bar-fill.val-high { background: linear-gradient(90deg, var(--purple), var(--cyan)); }
+.bar-fill.val-mid  { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.bar-fill.val-low  { background: linear-gradient(90deg, var(--orange), var(--red)); }
+
+/* Signal Lights */
+.signal { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; }
+.signal-red    { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.signal-yellow { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+.signal-green  { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+/* Funnel */
+.funnel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.funnel-stage { text-align: center; color: #fff; font-size: 11px; font-weight: 700; padding: 12px 0; border-radius: 4px; transition: all 0.3s; }
+.funnel-label { font-size: 11px; color: var(--text-lt); text-align: center; margin: 4px 0 12px; }
+
+/* Matrix */
+.matrix { display: grid; grid-template-columns: 60px repeat(3, 1fr); gap: 2px; }
+.matrix-cell {
+  padding: 16px 10px; text-align: center; font-size: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 4px;
+  position: relative;
+}
+.matrix-cell.highlight { border-color: var(--purple); background: rgba(163,113,247,0.1); }
+
+/* Risk Card */
+.risk-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+  border-left: 4px solid var(--border);
+}
+.risk-card.red    { border-left-color: var(--red); }
+.risk-card.yellow { border-left-color: var(--orange); }
+.risk-card h4 { font-size: 14px; margin-bottom: 6px; }
+.risk-card p  { font-size: 12px; color: var(--text-lt); line-height: 1.6; }
+.risk-card .tip { font-size: 12px; color: var(--green); margin-top: 6px; }
+
+/* Radar Table */
+.score-table td:first-child { font-weight: 700; color: var(--text); }
+.score-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.score-bar-fill { height: 100%; border-radius: 4px; }
+
+/* Mermaid-like flowchart */
+.flow {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  padding: 20px; background: var(--card); border-radius: var(--radius);
+}
+.flow-node {
+  padding: 12px 18px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  border: 2px solid var(--border); text-align: center; min-width: 80px;
+}
+.flow-node.start { border-color: var(--purple); background: rgba(163,113,247,0.1); }
+.flow-node.ai    { border-color: var(--blue); background: rgba(88,166,255,0.1); }
+.flow-node.dec   { border-color: var(--orange); background: rgba(210,153,34,0.1); }
+.flow-node.pay   { border-color: var(--red); background: rgba(248,81,73,0.1); }
+.flow-arrow { font-size: 20px; color: var(--text-lt); align-self: center; }
+
+/* Tags */
+.tag { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; margin: 2px; }
+.tag-green  { background: rgba(63,185,80,0.15); color: var(--green); }
+.tag-yellow { background: rgba(210,153,34,0.15); color: var(--orange); }
+.tag-red    { background: rgba(248,81,73,0.15); color: var(--red); }
+.tag-blue   { background: rgba(88,166,255,0.15); color: var(--blue); }
+
+/* Judgment Box */
+.judge-box {
+  background: linear-gradient(135deg, rgba(163,113,247,0.08), rgba(57,210,192,0.08));
+  border: 1px solid var(--purple); border-radius: var(--radius);
+  padding: 24px; margin-top: 20px;
+}
+.judge-box h3 { color: var(--purple); margin-bottom: 12px; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .score-hero { gap: 16px; }
+  .hero h1 { font-size: 24px; }
+  .bar-label { width: 80px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="hero">
+  <div class="badge">INVESTMENT DASHBOARD · 2026</div>
+  <h1><span>二次元AI叙事游戏</span></h1>
+  <p class="sub">新生代内容游戏 · AI 变革机会与风险分析仪表板</p>
+  <p class="meta">📅 生成日期：2026-07-02 &nbsp;|&nbsp; 🔍 数据可信度：✅公开可查 🟡行业推估 🔴模拟假设</p>
+
+  <div class="score-hero">
+    <div class="score-circle">
+      <div class="score-inner">
+        <div class="score-num">72</div>
+        <div class="score-label">综合评分</div>
+      </div>
+    </div>
+    <div class="score-card"><div class="val" style="color:var(--purple);">$5亿+</div><div class="lbl">赛道融资总额(2025-2026)</div></div>
+    <div class="score-card"><div class="val" style="color:var(--cyan);">75%</div><div class="lbl">Z世代用户渗透率</div></div>
+    <div class="score-card"><div class="val" style="color:var(--green);">>2h</div><div class="lbl">核心用户日均时长</div></div>
+    <div class="score-card"><div class="val" style="color:var(--orange);">420-600亿</div><div class="lbl">二次元游戏市场规模(元)</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════ 模块一：赛道概况 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="icon">📊</span> 模块一 · 赛道概况与产品数据库</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>产品名</th><th>研发厂商</th><th>核心商业化</th><th>AI落地</th><th>最近融资</th><th>AI原生</th><th>海外</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>🏆 无限谷 (Sol)</strong></td>
+          <td>路米尔网络</td>
+          <td>虚拟服装+礼物内购</td>
+          <td><span class="badge badge-ai">高</span></td>
+          <td>Pre-A / ~$7000万估值 / IDG+真格</td>
+          <td><span class="badge badge-new">是</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><strong>CODE27 (Codie)</strong></td>
+          <td>CODE27</td>
+          <td>硬件+订阅制</td>
+          <td><span class="badge badge-ai">高</span></td>
+          <td>天使+ / 千万美元 / 红杉中国+启明</td>
+          <td><span class="badge badge-new">是</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><strong>星夜颂歌</strong></td>
+          <td>奇点摄动</td>
+          <td>订阅+vibe经济</td>
+          <td><span class="badge badge-ai">高</span></td>
+          <td>天使+ / 千万级RMB / 九合创投</td>
+          <td><span class="badge badge-new">是</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><strong>捏Ta</strong></td>
+          <td>看见概念</td>
+          <td>UGC社区+Remix付费</td>
+          <td><span class="badge badge-ai">中</span></td>
+          <td>Pre-A+ / 千万美元</td>
+          <td><span class="badge badge-new">是</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><strong>Lunaverse Stories</strong></td>
+          <td>MobAI</td>
+          <td>AI叙事+互动付费</td>
+          <td><span class="badge badge-ai">中</span></td>
+          <td>天使轮 / 数百万RMB / 赤子城</td>
+          <td><span class="badge badge-new">是</span></td>
+          <td><span class="badge badge-hit">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:28px;margin-bottom:16px;">AI依赖度 × 商业成功度 分布矩阵</h3>
+  <div class="matrix">
+    <div class="matrix-cell" style="font-size:10px;color:var(--text-lt);"></div>
+    <div class="matrix-cell" style="font-size:10px;color:var(--text-lt);">低商业成功度</div>
+    <div class="matrix-cell" style="font-size:10px;color:var(--text-lt);">中商业成功度</div>
+    <div class="matrix-cell" style="font-size:10px;color:var(--text-lt);">高商业成功度</div>
+    <div class="matrix-cell" style="font-size:11px;color:var(--text-lt);">高AI依赖</div>
+    <div class="matrix-cell highlight">● 星夜颂歌</div>
+    <div class="matrix-cell highlight">● CODE27<br>● 无限谷</div>
+    <div class="matrix-cell"></div>
+    <div class="matrix-cell" style="font-size:11px;color:var(--text-lt);">中AI依赖</div>
+    <div class="matrix-cell highlight">● Lunaverse</div>
+    <div class="matrix-cell highlight">● 捏Ta</div>
+    <div class="matrix-cell"></div>
+    <div class="matrix-cell" style="font-size:11px;color:var(--text-lt);">低AI依赖</div>
+    <div class="matrix-cell"></div>
+    <div class="matrix-cell"></div>
+    <div class="matrix-cell">● 原神(参考)</div>
+  </div>
+  <p style="font-size:11px;color:var(--text-lt);margin-top:10px;">💡 AI依赖度与商业成功度呈正相关但不完全线性 — 传统二次元产品商业成功度高但AI依赖低，AI原生产品估值高但营收验证不足</p>
+</div>
+
+<!-- ═══════════ 模块二：AI变革机会与风险 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="icon">⚡</span> 模块二 · AI变革机会与风险一键分析</div>
+
+  <div class="grid-3">
+    <!-- 玩法重塑 -->
+    <div class="card">
+      <h3>🎯 玩法重塑</h3>
+      <p><strong style="color:var(--green);">机会：</strong></p>
+      <p>• 动态叙事引擎：AI实现"无限对话树"，NPC拥有持续性记忆和人格<br>
+         • AI Dungeon Master：每个人的故事都不同<br>
+         • 情感闭环：从"陪聊"升级为"关系养成"</p>
+      <p style="margin-top:10px;"><strong style="color:var(--red);">风险：</strong></p>
+      <p>• AI幻觉导致沉浸感崩溃<br>• 用户情感依赖伦理问题</p>
+    </div>
+    <!-- 内容管线 -->
+    <div class="card">
+      <h3>🎨 内容管线</h3>
+      <p><strong style="color:var(--green);">机会：</strong></p>
+      <p>• 角色立绘约30%可AI辅助生成，制作成本降50-70%<br>
+         • 配音本地化：AI实时翻译，出海成本大幅下降<br>
+         • 支线剧情AI初稿，人工精修比例约60%</p>
+      <p style="margin-top:10px;"><strong style="color:var(--red);">风险：</strong></p>
+      <p>• AI生成资产版权归属不明<br>• 同质化加速，产品差异化缩小</p>
+    </div>
+    <!-- 商业化 -->
+    <div class="card">
+      <h3>💰 商业化</h3>
+      <p><strong style="color:var(--green);">机会：</strong></p>
+      <p>• AI订阅制：$9.99/月 vs 传统648一单<br>
+         • 动态付费点：AI根据情感状态推送<br>
+         • UGC变现分层：AI辅助→玩家创作→平台抽成</p>
+      <p style="margin-top:10px;"><strong style="color:var(--red);">风险：</strong></p>
+      <p>• ARPU极低($1.61-$15/年) vs 传统 $50-200/年<br>• 算力成本吞噬利润</p>
+    </div>
+  </div>
+
+  <!-- 投资判断 -->
+  <div class="judge-box">
+    <h3>📝 投资判断总结</h3>
+    <p style="font-size:14px;line-height:1.9;color:var(--text-lt);">
+      二次元AI叙事游戏赛道处于<strong style="color:var(--purple);">"高资本密度、低营收验证"</strong>的早期阶段。2025-2026年超5亿美元资本密集涌入，但头部产品ARPU尚未突破$20/年。赛道核心矛盾是<strong style="color:var(--orange);">高情感粘性（日均>2h）与低付费转化之间的矛盾</strong>。投资时点判断：<strong style="color:var(--red);">短期（1年内）关注技术突破和监管确定性</strong>，<strong style="color:var(--green);">中期（1-3年）看好AI订阅+UGC生态的规模化路径</strong>。建议优先布局自研底层模型+明确商业化闭环的团队（如奇点摄动），规避纯Chatbot包装产品。综合投资评分：<strong style="color:var(--purple);font-size:18px;">72/100</strong>（高潜力+高风险）。
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════ 模块三：多维度拆解看板 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="icon">🔬</span> 模块三 · 多维度拆解看板</div>
+
+  <!-- 3.1 用户侧 -->
+  <h3 style="margin-bottom:14px;color:var(--blue);">👥 用户侧 — Z世代渗透率 & 日均时长</h3>
+  <div class="bar-chart">
+    <div class="bar-row">
+      <div class="bar-label">二次元AI叙事</div>
+      <div class="bar-track"><div class="bar-fill val-high" style="width:75%;">75%</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">传统二次元</div>
+      <div class="bar-track"><div class="bar-fill val-high" style="width:70%;">70%</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">行业平均</div>
+      <div class="bar-track"><div class="bar-fill val-mid" style="width:35.7%;">35.7%</div></div>
+    </div>
+  </div>
+  <p style="font-size:12px;color:var(--text-lt);margin:6px 0 20px;">Z世代渗透率对比 · 来源参考：Data.ai《2025全球移动游戏报告》、中国音数协</p>
+
+  <div class="bar-chart">
+    <div class="bar-row">
+      <div class="bar-label">二次元AI叙事</div>
+      <div class="bar-track"><div class="bar-fill val-high" style="width:80%;">120+分钟</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">传统二次元</div>
+      <div class="bar-track"><div class="bar-fill val-mid" style="width:72%;">108分钟</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">行业平均</div>
+      <div class="bar-track"><div class="bar-fill val-low" style="width:55%;">82分钟</div></div>
+    </div>
+  </div>
+  <p style="font-size:12px;color:var(--text-lt);margin:6px 0 20px;">日均使用时长对比 · 来源参考：多份行业报告交叉验证</p>
+
+  <!-- 3.2 产品侧 -->
+  <h3 style="margin:32px 0 14px;color:var(--blue);">🎮 产品侧 — 核心玩法循环与AI融合点</h3>
+  <div class="flow">
+    <div class="flow-node start">🏠 登录/唤醒AI角色</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node ai">💬 自由对话互动<br><span class="tag tag-blue">LLM驱动</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node dec">🔀 AI分析意图</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node ai">🧠 记忆系统<br><span class="tag tag-blue">向量数据库</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node pay">💰 商业化触发<br><span class="tag tag-red">情感推荐</span></div>
+    <div class="flow-arrow">🔄</div>
+    <div class="flow-node start">回到循环</div>
+  </div>
+  <p style="font-size:12px;color:var(--text-lt);margin-top:12px;">
+    💡 AIGC资产占比预估：20-30%角色立绘 | 50%+支线文案 | 80%+配音本地化由AI辅助
+  </p>
+
+  <!-- 3.3 商业化侧 -->
+  <h3 style="margin:32px 0 14px;color:var(--blue);">💳 商业化侧 — 付费漏斗对比</h3>
+  <div class="grid-3">
+    <div>
+      <h4 style="text-align:center;color:var(--orange);margin-bottom:12px;">传统抽卡</h4>
+      <div class="funnel">
+        <div class="funnel-stage" style="width:100%;background:var(--purple);">曝光 100%</div>
+        <div class="funnel-label">↓ 15% 转化</div>
+        <div class="funnel-stage" style="width:50%;background:var(--blue);">首充 15%</div>
+        <div class="funnel-label">↓ 8% 转化</div>
+        <div class="funnel-stage" style="width:25%;background:var(--cyan);">重复付费 8%</div>
+        <div class="funnel-label">↓ <1%</div>
+        <div class="funnel-stage" style="width:10%;background:var(--red);">大R <1%</div>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--text-lt);margin-top:8px;">LTV: $50-200/年</p>
+    </div>
+    <div>
+      <h4 style="text-align:center;color:var(--green);margin-bottom:12px;">AI订阅制</h4>
+      <div class="funnel">
+        <div class="funnel-stage" style="width:100%;background:var(--purple);">曝光 100%</div>
+        <div class="funnel-label">↓ 30% 转化（免费试用）</div>
+        <div class="funnel-stage" style="width:65%;background:var(--blue);">免费试用 30%</div>
+        <div class="funnel-label">↓ 10% 转化</div>
+        <div class="funnel-stage" style="width:35%;background:var(--cyan);">月费订阅 10%</div>
+        <div class="funnel-label">↓ 4%</div>
+        <div class="funnel-stage" style="width:15%;background:var(--green);">年度订阅 4%</div>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--text-lt);margin-top:8px;">LTV: $30-120/年</p>
+    </div>
+    <div>
+      <h4 style="text-align:center;color:var(--pink);margin-bottom:12px;">道具生成付费</h4>
+      <div class="funnel">
+        <div class="funnel-stage" style="width:100%;background:var(--purple);">曝光 100%</div>
+        <div class="funnel-label">↓ 25% 转化（AI试穿）</div>
+        <div class="funnel-stage" style="width:60%;background:var(--blue);">AI试穿 25%</div>
+        <div class="funnel-label">↓ 12% 转化</div>
+        <div class="funnel-stage" style="width:30%;background:var(--cyan);">首次购买 12%</div>
+        <div class="funnel-label">↓ 6%</div>
+        <div class="funnel-stage" style="width:15%;background:var(--pink);">重复生成 6%</div>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--text-lt);margin-top:8px;">LTV: $20-80/年</p>
+    </div>
+  </div>
+  <p style="font-size:11px;color:var(--text-lt);margin-top:10px;">🔴 数据假设：基于传统二次元游戏行业均值与Character.AI公开数据交叉推算，AI模型付费转化率为模拟假设</p>
+
+  <!-- 3.4 AI风险信号灯 -->
+  <h3 style="margin:32px 0 14px;color:var(--blue);">🚨 AI风险信号灯</h3>
+  <div class="grid-2">
+    <div class="risk-card red">
+      <h4><span class="signal signal-red"></span> 🔴 AIGC版权归属不明</h4>
+      <p>AI生成角色/IP可能落入公共领域，核心资产不受版权保护。美/欧/中三大司法区均未明确AI生成内容的版权标准。</p>
+      <p class="tip">💡 关键角色保留人类作者签名链；AI仅用于辅助变异</p>
+    </div>
+    <div class="risk-card red">
+      <h4><span class="signal signal-red"></span> 🔴 算力成本吞噬利润</h4>
+      <p>日活100万产品的月度推理成本可达$50-200万。Character.AI ARPU仅$1.61/年，远无法覆盖token消耗。</p>
+      <p class="tip">💡 混合部署：闲聊用小模型、剧情用强模型</p>
+    </div>
+    <div class="risk-card yellow">
+      <h4><span class="signal signal-yellow"></span> 🟡 用户对AI内容疲劳</h4>
+      <p>同质化AI生成内容可能导致"审美脱敏"，留存率下降。1/5 Steam游戏已披露使用AIGC，差异化缩小。</p>
+      <p class="tip">💡 AI做量、人做质；持续注入人类创作者惊喜内容</p>
+    </div>
+    <div class="risk-card yellow">
+      <h4><span class="signal signal-yellow"></span> 🟡 政策监管不确定性</h4>
+      <p>中国AI生成内容需标注+审核；EU AI Act对"成瘾性设计"可能禁止；DSA执法加强。</p>
+      <p class="tip">💡 建立合规前置团队；主动标注AI生成内容</p>
+    </div>
+    <div class="risk-card red">
+      <h4><span class="signal signal-red"></span> 🔴 青少年保护风险</h4>
+      <p>Character.AI已发生未成年安全事件（2025.10），面临参议院调查；MAU从2800万骤降至2000万。</p>
+      <p class="tip">💡 强制年龄验证；AI对话内容安全过滤层</p>
+    </div>
+    <div class="risk-card yellow">
+      <h4><span class="signal signal-yellow"></span> 🟡 情感依赖伦理</h4>
+      <p>日均2h+深度互动后，用户与AI角色建立真实情感绑定，已有多起诉讼涉及用户心理健康。</p>
+      <p class="tip">💡 设计"健康使用提示"；可选使用时长上限</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 模块四：竞品对比与投资评分 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="icon">🏆</span> 模块四 · 竞品对比与综合投资评分</div>
+
+  <h3 style="margin-bottom:14px;">四维打分量表（1-10分）</h3>
+  <div class="table-wrap">
+    <table class="score-table">
+      <thead>
+        <tr><th>维度</th><th>无限谷(Sol)</th><th>CODE27</th><th>星夜颂歌</th><th>捏Ta</th><th>Lunaverse</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>用户画像精准度</td>
+          <td><strong style="color:var(--purple);">9.0</strong><div class="score-bar"><div class="score-bar-fill" style="width:90%;background:var(--purple);"></div></div></td>
+          <td>7.0<div class="score-bar"><div class="score-bar-fill" style="width:70%;background:var(--blue);"></div></div></td>
+          <td>8.0<div class="score-bar"><div class="score-bar-fill" style="width:80%;background:var(--purple);"></div></div></td>
+          <td>8.0<div class="score-bar"><div class="score-bar-fill" style="width:80%;background:var(--purple);"></div></div></td>
+          <td>7.0<div class="score-bar"><div class="score-bar-fill" style="width:70%;background:var(--blue);"></div></div></td>
+        </tr>
+        <tr>
+          <td>产品玩法创新性</td>
+          <td>8.0<div class="score-bar"><div class="score-bar-fill" style="width:80%;background:var(--purple);"></div></div></td>
+          <td><strong style="color:var(--purple);">9.0</strong><div class="score-bar"><div class="score-bar-fill" style="width:90%;background:var(--purple);"></div></div></td>
+          <td><strong style="color:var(--purple);">9.0</strong><div class="score-bar"><div class="score-bar-fill" style="width:90%;background:var(--purple);"></div></div></td>
+          <td>7.0<div class="score-bar"><div class="score-bar-fill" style="width:70%;background:var(--blue);"></div></div></td>
+          <td>8.0<div class="score-bar"><div class="score-bar-fill" style="width:80%;background:var(--purple);"></div></div></td>
+        </tr>
+        <tr>
+          <td>变现模型成熟度</td>
+          <td>6.0<div class="score-bar"><div class="score-bar-fill" style="width:60%;background:var(--orange);"></div></div></td>
+          <td>7.0<div class="score-bar"><div class="score-bar-fill" style="width:70%;background:var(--blue);"></div></div></td>
+          <td>5.0<div class="score-bar"><div class="score-bar-fill" style="width:50%;background:var(--red);"></div></div></td>
+          <td>7.0<div class="score-bar"><div class="score-bar-fill" style="width:70%;background:var(--blue);"></div></div></td>
+          <td>4.0<div class="score-bar"><div class="score-bar-fill" style="width:40%;background:var(--red);"></div></div></td>
+        </tr>
+        <tr>
+          <td>研发管线深度</td>
+          <td>7.0<div class="score-bar"><div class="score-bar-fill" style="width:70%;background:var(--blue);"></div></div></td>
+          <td><strong style="color:var(--purple);">9.0</strong><div class="score-bar"><div class="score-bar-fill" style="width:90%;background:var(--purple);"></div></div></td>
+          <td><strong style="color:var(--purple);">9.0</strong><div class="score-bar"><div class="score-bar-fill" style="width:90%;background:var(--purple);"></div></div></td>
+          <td>6.0<div class="score-bar"><div class="score-bar-fill" style="width:60%;background:var(--orange);"></div></div></td>
+          <td>5.0<div class="score-bar"><div class="score-bar-fill" style="width:50%;background:var(--red);"></div></div></td>
+        </tr>
+        <tr style="border-top: 2px solid var(--purple);">
+          <td><strong>综合均分</strong></td>
+          <td><strong style="color:var(--cyan);">7.5</strong></td>
+          <td><strong style="color:var(--purple);">8.0</strong></td>
+          <td><strong style="color:var(--purple);">7.8</strong></td>
+          <td><strong>7.0</strong></td>
+          <td><strong>6.0</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 评分权重 -->
+  <h3 style="margin:32px 0 14px;">综合投资评分 · 评分权重逻辑</h3>
+  <div class="grid-2">
+    <div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label">市场潜力 30%</div>
+          <div class="bar-track"><div class="bar-fill val-high" style="width:83%;">25/30</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">技术壁垒 25%</div>
+          <div class="bar-track"><div class="bar-fill val-mid" style="width:72%;">18/25</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">商业化成熟度 20%</div>
+          <div class="bar-track"><div class="bar-fill val-low" style="width:60%;">12/20</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">监管合规 15%</div>
+          <div class="bar-track"><div class="bar-fill val-mid" style="width:67%;">10/15</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">团队/资本 10%</div>
+          <div class="bar-track"><div class="bar-fill val-mid" style="width:70%;">7/10</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+      <div style="font-size:14px;color:var(--text-lt);margin-bottom:8px;">最终评级</div>
+      <div style="font-size:64px;font-weight:900;color:var(--purple);">72</div>
+      <div style="font-size:16px;color:var(--cyan);">/ 100</div>
+      <div style="margin-top:12px;"><span class="tag tag-yellow" style="font-size:14px;padding:6px 16px;">🟡 审慎看好 — 适合早期布局</span></div>
+      <p style="font-size:12px;color:var(--text-lt);margin-top:12px;">
+        市场潜力大(83%) · 技术壁垒中等(72%)<br>
+        商业化待验证(60%) · 监管不确定性高(67%)
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 附录 ═══════════ -->
+<div class="section" style="opacity:0.7;">
+  <div class="section-title"><span class="icon">📎</span> 附录：数据来源与可信度</div>
+  <div class="grid-4">
+    <div><span class="tag tag-green">✅ 公开可查</span><p style="font-size:11px;color:var(--text-lt);margin-top:6px;">官方公告、财报、监管文件、公开融资信息</p></div>
+    <div><span class="tag tag-yellow">🟡 行业推估</span><p style="font-size:11px;color:var(--text-lt);margin-top:6px;">多份行业报告交叉验证，±15%误差</p></div>
+    <div><span class="tag tag-red">🔴 模拟假设</span><p style="font-size:11px;color:var(--text-lt);margin-top:6px;">基于合理推断，仅供分析框架参考</p></div>
+    <div style="font-size:11px;color:var(--text-lt);">
+      <strong>主要参考：</strong><br>
+      · 36氪、游戏日报、GameLook<br>
+      · Data.ai、Sensor Tower<br>
+      · 中国音数协、中研普华<br>
+      · Character.AI/Sacra公开数据<br>
+      · GamesIndustry.biz / EU AI Act
+    </div>
+  </div>
+  <p style="font-size:10px;color:var(--text-lt);margin-top:24px;text-align:center;">
+    ⚠️ 本仪表板由AI辅助生成，不构成投资建议。数据截止2026年7月。
+  </p>
+</div>
+
+</div>
+</body>
+</html>
